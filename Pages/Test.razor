@@ -1,0 +1,13 @@
+@page "/test"
+@inject HttpClient Http
+
+<p>@_response</p> //hell
+
+@code {
+    private string? _response;
+    protected override async Task OnInitializedAsync()
+    {
+        _response = await Http.GetStringAsync("https://api.europeana.eu/record/v2/search.json?wskey=hursbian&query=painting&media=true&sort=random+asc&rows=20");
+    }
+}
+}
