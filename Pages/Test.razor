@@ -1,40 +1,86 @@
 @page "/test"
 @using System.Text.Json
+@using System
+
 @inject HttpClient Http
 
-<p>Year: @_year</p>
 
-<p>@_imageUrl</p>
-@if (_imageUrl is not null)
-{
-    <img src="@_imageUrl" width="300" />
-}
+
+<MudGrid Spacing="2">
+    <MudItem xs=12 sm=6>
+        <p>@_leftYear</p>
 <MudCard Style="max-width: 350px;">
-    <MudCardMedia Image="@_imageUrl" Height="300" />
+    <MudCardMedia Image="@_leftImageUrl" Height="500" />
+        </MudCard>
+</MudItem>
+    <MudItem xs=12 sm=6>
+    <MudCard Style="max-width: 350px;">
+        <MudCardMedia Image="@_rightImageUrl" Height="500" />
 
-    <MudCardContent>
-        <MudText>Score: @score</MudText>
-        <MudButton OnClick="IncrementScore">Increase score</MudButton>
-    </MudCardContent>
-</MudCard>
+        <MudCardContent>
+            <MudStack direction="StackDirection.Column">
+                <MudText>Score: @score</MudText>
+                <MudButton OnClick="() => IncrementScore(true)">HIGHER?</MudButton>
+                <MudButton OnClick="() => IncrementScore(false)">LOWER?</MudButton>
+            @*2 choices? BOOLEAN TIME*@
+            
+            </MudStack>
+        </MudCardContent>
 
+        </MudCard>
+    </MudItem>
+</MudGrid>
 
 @code {
-    private string? _imageUrl;
-    private string? _year;
+    private string? _leftImageUrl;
+    private string? _rightImageUrl;
+    private int? _leftYear;
+
+    private int? _rightYear;
     private int score = 0;
+
+
     protected override async Task OnInitializedAsync()
     {
         var json = await Http.GetFromJsonAsync<JsonElement>(
-            "https://api.europeana.eu/record/v2/search.json?wskey=hursbian&query=painting&theme=art&qf=TYPE:IMAGE&qf=YEAR:*&media=true&sort=random+asc&rows=1");
+            "https://api.europeana.eu/record/v2/search.json?wskey=hursbian&query=painting&theme=art&qf=TYPE:IMAGE&qf=YEAR:*&media=true&sort=random+asc&rows=3");
 
-        var year = json.GetProperty("items")[0].GetProperty("year")[0].GetString();
-        _year = year;
-   
-        _imageUrl = json.GetProperty("items")[0].GetProperty("edmPreview")[0].GetString();
+        _leftImageUrl = json.GetProperty("items")[1].GetProperty("edmPreview")[0].GetString();
+        _rightImageUrl = json.GetProperty("items")[2].GetProperty("edmPreview")[0].GetString();
+
+        var leftYear = json.GetProperty("items")[1].GetProperty("year")[0].GetString();
+        _leftYear = int.Parse(leftYear);
+
+        var rightYear = json.GetProperty("items")[2].GetProperty("year")[0].GetString();
+        _rightYear = int.Parse(rightYear);
     }
-     private void IncrementScore()
+
+    private async Task NextRound()
     {
-        score++;
+        _leftImageUrl = _rightImageUrl;
+        _leftYear = _rightYear;
+
+        var json = await Http.GetFromJsonAsync<JsonElement>(
+        "https://api.europeana.eu/record/v2/search.json?wskey=hursbian&query=painting&theme=art&qf=TYPE:IMAGE&qf=YEAR:*&media=true&sort=random+asc&rows=1");
+
+        var item = json.GetProperty("items")[0];
+
+        _rightImageUrl = item.GetProperty("edmPreview")[0].GetString();
+        _rightYear = int.Parse(item.GetProperty("year")[0].GetString()!);
+
+}
+
+
+    private async Task IncrementScore(bool higher)
+    {
+        if ((higher && _rightYear > _leftYear) || (!higher && _rightYear < _leftYear)) 
+        {
+            score++;
+            await NextRound(); @*genuinely demonic bug was here await turns out my new image wouldnt redraw because NextRound didnt happen yet without the await *@
+        }                      @*discovered by claude i should really read about how asynchronous programming works *@
+        else
+        {
+            score = 0;
+        }
     }
 }
