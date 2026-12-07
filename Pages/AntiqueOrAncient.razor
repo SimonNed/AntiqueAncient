@@ -1,6 +1,5 @@
-@page "/test"
+@page "/AntiqueOrAncient"
 @using System.Text.Json
-@using System
 
 @inject HttpClient Http
 
@@ -9,26 +8,32 @@
 <MudGrid Spacing="2">
     <MudItem xs=12 sm=6>
         <H1>I was made in: @_leftYear</H1>
-<MudCard Style="max-width: 350px;">
-    <MudCardMedia Image="@_leftImageUrl" Height="500" />
-    <MudButton OnClick="() => Lose(false)">New Game</MudButton>
+<MudCard Style="max-width: 600px;">
+<MudButton OnClick="() => Lose(false)">New Game</MudButton>
+    <MudImage Src="@_leftImageUrl"
+              Style="width: 100%; height: 100%; object-fit: contain;" />
+    
         </MudCard>
 </MudItem>
     <MudItem xs=12 sm=6>
-    <MudCard Style="max-width: 350px;">
-        <MudCardMedia Image="@_rightImageUrl" Height="500" />
+    <MudCard Style="max-width: 600px;">
 
         <MudCardContent>
             <MudStack direction="StackDirection.Column">
-                <MudButton OnClick="() => IncrementScore(true)">Am I older than @_leftYear?</MudButton>
-                <MudButton OnClick="() => IncrementScore(false)">Am I younger than @_leftYear?</MudButton>
+            @if (!_Lose)
+            {
+                <MudButton OnClick="() => IncrementScore(true)">Was I made after @_leftYear?</MudButton>
+                <MudButton OnClick="() => IncrementScore(false)">Was I made before @_leftYear?</MudButton>
             @*2 choices? BOOLEAN TIME*@
+            }
             @if (_Lose)
-{
+            {
                  <MudText Class="fade-in" Typo="Typo.h4">YOU LOSE</MudText>
-}               <MudText Class="fade-in" Typo="Typo.h4">Your streak: @finalScore</MudText>
-            
+                 <MudText Class="fade-in" Typo="Typo.h4">Your streak: @finalScore</MudText>
+            }
             </MudStack>
+                    <MudImage Src="@_rightImageUrl"
+                  Style="width: 100%; height: 100%; object-fit: contain;" />
         </MudCardContent>
 
         </MudCard>
@@ -50,12 +55,13 @@
     {
         await Lose(false); @* should probably rename this for clarity *@
     }
-    
+
     private async Task Lose(bool lose)
     {
         if (lose)
             {
             _Lose = true;
+            score = 0;
             }
         else
             {
@@ -97,12 +103,11 @@
             score++;
             finalScore = score;
             await NextRound(); 
-    @*genuinely demonic bug was here await turns out my new image wouldnt redraw because NextRound has not necessarily returned yet without the await *@
+                @*genuinely demonic bug was here await turns out my new image wouldnt redraw because NextRound has not necessarily returned yet without the await *@
         }                      @*discovered by claude i should really read about how asynchronous programming works *@
         else
         {
             Lose(true);
-            score = finalScore;
             score = 0;
         }
     }
