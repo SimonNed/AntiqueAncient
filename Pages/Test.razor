@@ -1,13 +1,40 @@
 @page "/test"
+@using System.Text.Json
 @inject HttpClient Http
 
-<p>@_response</p> //hell
+<p>Year: @_year</p>
+
+<p>@_imageUrl</p>
+@if (_imageUrl is not null)
+{
+    <img src="@_imageUrl" width="300" />
+}
+<MudCard Style="max-width: 350px;">
+    <MudCardMedia Image="@_imageUrl" Height="300" />
+
+    <MudCardContent>
+        <MudText>Score: @score</MudText>
+        <MudButton OnClick="IncrementScore">Increase score</MudButton>
+    </MudCardContent>
+</MudCard>
+
 
 @code {
-    private string? _response;
+    private string? _imageUrl;
+    private string? _year;
+    private int score = 0;
     protected override async Task OnInitializedAsync()
     {
-        _response = await Http.GetStringAsync("https://api.europeana.eu/record/v2/search.json?wskey=hursbian&query=painting&media=true&sort=random+asc&rows=20");
+        var json = await Http.GetFromJsonAsync<JsonElement>(
+            "https://api.europeana.eu/record/v2/search.json?wskey=hursbian&query=painting&theme=art&qf=TYPE:IMAGE&qf=YEAR:*&media=true&sort=random+asc&rows=1");
+
+        var year = json.GetProperty("items")[0].GetProperty("year")[0].GetString();
+        _year = year;
+   
+        _imageUrl = json.GetProperty("items")[0].GetProperty("edmPreview")[0].GetString();
     }
-}
+     private void IncrementScore()
+    {
+        score++;
+    }
 }
