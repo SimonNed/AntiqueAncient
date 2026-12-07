@@ -48,32 +48,30 @@
 
     protected override async Task OnInitializedAsync() @*this is page setup, it will run when the page is loaded or reloaded and never again *@
     {
-        var json = await Http.GetFromJsonAsync<JsonElement>(
-            "https://api.europeana.eu/record/v2/search.json?wskey=hursbian&query=painting&theme=art&qf=TYPE:IMAGE&qf=YEAR:*&media=true&sort=random+asc&rows=3");
-
-        _leftImageUrl = json.GetProperty("items")[1].GetProperty("edmPreview")[0].GetString();
-        _rightImageUrl = json.GetProperty("items")[2].GetProperty("edmPreview")[0].GetString();
-
-        var leftYear = json.GetProperty("items")[1].GetProperty("year")[0].GetString();
-        _leftYear = int.Parse(leftYear); @* i specifically pull images which have the year field filled *@
-
-        var rightYear = json.GetProperty("items")[2].GetProperty("year")[0].GetString();
-        _rightYear = int.Parse(rightYear);
+        await Lose(false); @* should probably rename this for clarity *@
     }
+    
     private async Task Lose(bool lose)
     {
         if (lose)
-    {
-        _Lose = true;
-    }
-    else
-    {
-        _Lose = false;
-        score = 0;
-        finalScore = 0;
-        await NextRound();  @*it is at this point that i have realised that in fact async task lose should probably be responsible for starting a game and should have
-            protected override async task oninitializedasync  call it*@
-    }
+            {
+            _Lose = true;
+            }
+        else
+            {
+            _Lose = false;
+            var json = await Http.GetFromJsonAsync<JsonElement>(
+                "https://api.europeana.eu/record/v2/search.json?wskey=hursbian&query=painting&theme=art&qf=TYPE:IMAGE&qf=YEAR:*&media=true&sort=random+asc&rows=3");
+
+            _leftImageUrl = json.GetProperty("items")[1].GetProperty("edmPreview")[0].GetString();
+            _rightImageUrl = json.GetProperty("items")[2].GetProperty("edmPreview")[0].GetString();
+
+            var leftYear = json.GetProperty("items")[1].GetProperty("year")[0].GetString();
+            _leftYear = int.Parse(leftYear); @* i specifically pull images which have the year field filled *@
+
+            var rightYear = json.GetProperty("items")[2].GetProperty("year")[0].GetString();
+            _rightYear = int.Parse(rightYear);
+            }
     }
 
     private async Task NextRound()
