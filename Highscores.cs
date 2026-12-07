@@ -1,5 +1,5 @@
-using System;
-public class LeaderboardState
+
+public class HighScoreState
 {
-    public int Count { get; set; }
+    public int finalScore { get; set; }
 }
