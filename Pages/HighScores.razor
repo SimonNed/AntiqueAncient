@@ -1,19 +1,16 @@
 @page "/highscores"
+@inject HighScoreState HighScoreState
 
+<PageTitle>High Scores</PageTitle>
+<h1>Highest Streaks</h1>
 
-<PageTitle>HigherLower</PageTitle>
-<h1>HigherLower</h1>
+<MudText Class="mb-4">Current Highest Streak: @HighScoreState.finalScore</MudText>
 
-<MudText Class="mb-4">Current count: @currentScore</MudText>
-<MudButton Color="Color.Primary" Variant="Variant.Filled" @onclick="IncrementScore">Click me</MudButton>
-
-@code {
-    private int currentScore = 0;
-
-    private void IncrementScore()
-    {
-        currentScore++;
-    }
-
+@foreach (var score in HighScoreState.Scores.OrderByDescending(x => x)) @* thank god for standard sorting implementations *@
+{
+    <MudCard Class="mb-2"> @*this adds margin*@
+        <MudCardContent>
+            <MudText Typo="Typo.h4">Score: @score</MudText>
+        </MudCardContent>
+    </MudCard>
 }
-

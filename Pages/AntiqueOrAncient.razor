@@ -2,7 +2,7 @@
 @using System.Text.Json
 
 @inject HttpClient Http
-
+@inject HighScoreState HighScoreState
 <MudGrid Spacing="2">
     <MudItem xs=12 sm=6>
         <H1>I was made in: @_leftYear</H1>
@@ -59,6 +59,7 @@
         if (lose)
             {
             _Lose = true;
+            HighScoreState.Scores.Add(score);
             score = 0;
             }
         else
@@ -99,7 +100,8 @@
         if ((higher && _rightYear > _leftYear) || (!higher && _rightYear < _leftYear)) 
         {
             score++;
-            finalScore = score;
+            finalScore++;
+            HighScoreState.finalScore = score;
             await NextRound(); 
                 @*genuinely demonic bug was here await turns out my new image wouldnt redraw because NextRound has not necessarily returned yet without the await *@
         }                      @*discovered by claude i should really read about how asynchronous programming works *@
