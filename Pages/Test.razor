@@ -8,9 +8,10 @@
 
 <MudGrid Spacing="2">
     <MudItem xs=12 sm=6>
-        <p>@_leftYear</p>
+        <H1>I was made in: @_leftYear</H1>
 <MudCard Style="max-width: 350px;">
     <MudCardMedia Image="@_leftImageUrl" Height="500" />
+    <MudButton OnClick="() => Lose(false)">New Game</MudButton>
         </MudCard>
 </MudItem>
     <MudItem xs=12 sm=6>
@@ -19,10 +20,13 @@
 
         <MudCardContent>
             <MudStack direction="StackDirection.Column">
-                <MudText>Score: @score</MudText>
-                <MudButton OnClick="() => IncrementScore(true)">HIGHER?</MudButton>
-                <MudButton OnClick="() => IncrementScore(false)">LOWER?</MudButton>
+                <MudButton OnClick="() => IncrementScore(true)">Am I older than @_leftYear?</MudButton>
+                <MudButton OnClick="() => IncrementScore(false)">Am I younger than @_leftYear?</MudButton>
             @*2 choices? BOOLEAN TIME*@
+            @if (_Lose)
+{
+                 <MudText Class="fade-in" Typo="Typo.h4">YOU LOSE</MudText>
+}               <MudText Class="fade-in" Typo="Typo.h4">Your streak: @finalScore</MudText>
             
             </MudStack>
         </MudCardContent>
@@ -32,15 +36,17 @@
 </MudGrid>
 
 @code {
+    private bool _Lose = false;
     private string? _leftImageUrl;
     private string? _rightImageUrl;
     private int? _leftYear;
 
     private int? _rightYear;
     private int score = 0;
+    private int finalScore = 0;
 
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync() @*this is page setup, it will run when the page is loaded or reloaded and never again *@
     {
         var json = await Http.GetFromJsonAsync<JsonElement>(
             "https://api.europeana.eu/record/v2/search.json?wskey=hursbian&query=painting&theme=art&qf=TYPE:IMAGE&qf=YEAR:*&media=true&sort=random+asc&rows=3");
@@ -49,10 +55,25 @@
         _rightImageUrl = json.GetProperty("items")[2].GetProperty("edmPreview")[0].GetString();
 
         var leftYear = json.GetProperty("items")[1].GetProperty("year")[0].GetString();
-        _leftYear = int.Parse(leftYear);
+        _leftYear = int.Parse(leftYear); @* i specifically pull images which have the year field filled *@
 
         var rightYear = json.GetProperty("items")[2].GetProperty("year")[0].GetString();
         _rightYear = int.Parse(rightYear);
+    }
+    private async Task Lose(bool lose)
+    {
+        if (lose)
+    {
+        _Lose = true;
+    }
+    else
+    {
+        _Lose = false;
+        score = 0;
+        finalScore = 0;
+        await NextRound();  @*it is at this point that i have realised that in fact async task lose should probably be responsible for starting a game and should have
+            protected override async task oninitializedasync  call it*@
+    }
     }
 
     private async Task NextRound()
@@ -68,7 +89,7 @@
         _rightImageUrl = item.GetProperty("edmPreview")[0].GetString();
         _rightYear = int.Parse(item.GetProperty("year")[0].GetString()!);
 
-}
+    }
 
 
     private async Task IncrementScore(bool higher)
@@ -76,10 +97,14 @@
         if ((higher && _rightYear > _leftYear) || (!higher && _rightYear < _leftYear)) 
         {
             score++;
-            await NextRound(); @*genuinely demonic bug was here await turns out my new image wouldnt redraw because NextRound didnt happen yet without the await *@
+            finalScore = score;
+            await NextRound(); 
+    @*genuinely demonic bug was here await turns out my new image wouldnt redraw because NextRound has not necessarily returned yet without the await *@
         }                      @*discovered by claude i should really read about how asynchronous programming works *@
         else
         {
+            Lose(true);
+            score = finalScore;
             score = 0;
         }
     }
