@@ -20,8 +20,8 @@
             <MudStack direction="StackDirection.Column">
             @if (!_Lose)
             {
-                <MudButton OnClick="() => IncrementScore(true)">Was I made after @_leftYear?</MudButton>
-                <MudButton OnClick="() => IncrementScore(false)">Was I made before @_leftYear?</MudButton>
+                <MudButton OnClick="() => IncrementScore(true)">After @_leftYear?</MudButton>
+                <MudButton OnClick="() => IncrementScore(false)">Before @_leftYear?</MudButton>
             @*2 choices? BOOLEAN TIME*@
             }
             @if (_Lose)
